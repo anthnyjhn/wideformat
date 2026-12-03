@@ -94,56 +94,8 @@ See `.env.example`. The important ones:
 
 ## Deploying to wideformat.anthnyjhn.com
 
-### Option A: Docker
-
-```bash
-docker build -t wideformat .
-```
-
-```bash
-docker run -d --name wideformat --restart unless-stopped -p 127.0.0.1:3000:3000 -v wideformat-data:/data -e SESSION_SECRET="$(openssl rand -hex 32)" -e ADMIN_PASSWORD='choose-one' wideformat
-```
-
-### Option B: systemd
-
-```ini
-# /etc/systemd/system/wideformat.service
-[Unit]
-Description=Wideformat Inventory
-After=network.target
-
-[Service]
-WorkingDirectory=/opt/wideformat
-EnvironmentFile=/opt/wideformat/.env
-ExecStart=/usr/bin/node --disable-warning=ExperimentalWarning server.js
-Restart=always
-User=wideformat
-
-[Install]
-WantedBy=multi-user.target
-```
-
-### Reverse proxy and HTTPS
-
-Point a DNS `A` record for `wideformat` at the server, then put nginx (or Caddy) in front:
-
-```nginx
-server {
-    server_name wideformat.anthnyjhn.com;
-    location / {
-        proxy_pass http://127.0.0.1:3000;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-}
-```
-
-```bash
-sudo certbot --nginx -d wideformat.anthnyjhn.com
-```
-
-With Caddy it's just `wideformat.anthnyjhn.com { reverse_proxy 127.0.0.1:3000 }`, and HTTPS is automatic.
+See **[DEPLOY.md](DEPLOY.md)** for a step-by-step guide to running it in Docker next to the main
+anthnyjhn.com website. A shared Caddy reverse proxy (`deploy/caddy/`) handles HTTPS for both sites.
 
 ## Project layout
 
@@ -156,6 +108,8 @@ src/forecast.js        Usage-based reorder forecast
 src/routes/            dashboard, materials, scan, exports, activity, settings, auth
 views/                 EJS templates (views/scan = mobile QR pages)
 public/                CSS, JS, logos
+scripts/backup.js      Online database backup (keeps the last 14)
+deploy/caddy/          Reverse proxy for both sites (see DEPLOY.md)
 test/app.test.js       End-to-end tests
 ```
 

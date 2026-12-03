@@ -1,0 +1,27 @@
+# Wideformat Inventory — runs behind the shared Caddy reverse proxy (see DEPLOY.md).
+services:
+  wideformat:
+    build: .
+    container_name: wideformat
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DB_PATH: /data/wideformat.db
+    volumes:
+      - wideformat-data:/data
+    networks:
+      - web
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  wideformat-data:
+
+networks:
+  web:
+    external: true

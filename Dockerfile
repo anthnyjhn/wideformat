@@ -8,4 +8,5 @@ RUN mkdir -p /data && chown node:node /data
 VOLUME /data
 EXPOSE 3000
 USER node
-CMD ["node", "--disable-warning=ExperimentalWarning", "server.js"]
+ENV NODE_OPTIONS=--disable-warning=ExperimentalWarning
+CMD ["node", "server.js"]

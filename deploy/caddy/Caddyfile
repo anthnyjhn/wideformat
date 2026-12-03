@@ -1,0 +1,11 @@
+# Replace MAIN_SITE_CONTAINER and MAIN_SITE_PORT with your main website's
+# container name and the port it listens on *inside* the container (see DEPLOY.md step 1).
+
+anthnyjhn.com, www.anthnyjhn.com {
+	reverse_proxy MAIN_SITE_CONTAINER:MAIN_SITE_PORT
+}
+
+wideformat.anthnyjhn.com {
+	encode gzip
+	reverse_proxy wideformat:3000
+}

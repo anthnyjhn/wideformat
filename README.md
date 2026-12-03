@@ -89,7 +89,8 @@ See `.env.example`. The important ones:
 | `BASE_URL` | `https://wideformat.anthnyjhn.com` | Address used in QR codes. Also editable in Settings → System. |
 | `DB_PATH` | `./data/wideformat.db` | **Back this file up** (plus its `-wal` file, or use `sqlite3 .backup`). |
 | `SESSION_SECRET` | generated and stored in the DB | Set it explicitly in production. |
-| `NODE_ENV` | | Set `production` so cookies are only sent over HTTPS. |
+| `NODE_ENV` | | Set `production` in live use. |
+| `COOKIE_SECURE` | auto | Sign-in cookies are marked Secure automatically on HTTPS visits. Set `true` to refuse sign-in over plain HTTP. |
 | `TZ_DISPLAY` | `Australia/Sydney` | Time zone dates are shown in. |
 
 ## Deploying to wideformat.anthnyjhn.com

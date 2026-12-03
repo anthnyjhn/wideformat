@@ -1,0 +1,17 @@
+# Port-8080-only setup: Caddy is the only thing published on port 8080 and
+# sends each domain to the right container. Plain HTTP (no certificates),
+# because certificates need port 80 or 443 to be reachable.
+{
+	auto_https off
+}
+
+http://wideformat.anthnyjhn.com:8080 {
+	encode gzip
+	reverse_proxy wideformat:3000
+}
+
+# Everything else on 8080 (anthnyjhn.com, your DuckDNS name, the IP address)
+# goes to the main website, exactly as before.
+:8080 {
+	reverse_proxy mainsite:80
+}

@@ -242,6 +242,25 @@ Look for `certificate obtained successfully` for both domains.
 
 ---
 
+## If you can only use port 8080
+
+Some internet connections block ports 80 and 443. In that case Caddy takes over **port 8080** instead and
+splits traffic by domain name:
+
+* `http://wideformat.anthnyjhn.com:8080` → Wideformat
+* anything else on 8080 (`anthnyjhn.com:8080`, your DuckDNS name, the IP address) → the main website, as before
+
+The sites use plain **HTTP**, because HTTPS certificates need port 80 or 443. Use the files in
+`deploy/caddy-8080/` instead of `deploy/caddy/`. Your main site container has to give up port 8080 to
+Caddy, so it is re-created without its port (a few seconds of downtime).
+
+1. In `~/wideformat/.env` set `BASE_URL=http://wideformat.anthnyjhn.com:8080`.
+2. Copy `deploy/caddy-8080/*` to `~/caddy/` and start Caddy after re-creating the main site container with
+   `--network web` and no `-p` option, named `mainsite`.
+3. Router: forward outside port 8080 → server port 8080 (as before).
+
+---
+
 ## Updating to a new version
 
 ```bash

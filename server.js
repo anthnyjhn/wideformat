@@ -55,7 +55,9 @@ app.use(
     cookie: {
       httpOnly: true,
       sameSite: 'lax',
-      secure: process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === 'true' : isProd,
+      // 'auto': cookies are marked Secure when the visit is over HTTPS (also behind a proxy),
+      // and still work when the site is served over plain HTTP (e.g. on port 8080).
+      secure: process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === 'true' : 'auto',
       maxAge: 12 * 60 * 60 * 1000,
     },
   })

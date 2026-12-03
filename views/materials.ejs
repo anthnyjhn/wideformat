@@ -1,0 +1,118 @@
+<%- include('partials/head') %>
+<div class="page-head">
+  <div>
+    <h1>Materials</h1>
+    <p>Active rolls on the printers and boxed / sheet stock on the shelves.</p>
+  </div>
+  <form class="toolbar" method="get" action="/materials">
+    <% if (filter) { %><input type="hidden" name="filter" value="<%= filter %>"><% } %>
+    <label class="sr-only" for="q">Search</label>
+    <input id="q" type="search" name="q" value="<%= q %>" placeholder="Search code, name, stock ID or location">
+    <button class="btn" type="submit">Search</button>
+    <% if (q) { %><a class="btn ghost" href="/materials<%= filter ? '?filter=' + filter : '' %>">Clear</a><% } %>
+  </form>
+</div>
+
+<!-- ============ Active rolls ============ -->
+<section class="card" id="rolls">
+  <div class="card-head">
+    <div>
+      <h2>Active rolls <span class="badge neutral"><%= rolls.length %></span></h2>
+      <p>Rolls in use or out of the box. Each has one roll tag; when it runs out, scan the tag and load a new roll.</p>
+    </div>
+    <div class="actions">
+      <% if (can('export_csv')) { %>
+        <a class="btn" data-export="rolls" data-href="/export/roll-tags.csv" data-label="Export roll tags" href="/export/roll-tags.csv"><span class="lbl">Export roll tags</span></a>
+      <% } %>
+      <% if (can('manage_rolls')) { %><a class="btn primary" href="/rolls/new">Add roll</a><% } %>
+    </div>
+  </div>
+  <% if (!rolls.length) { %>
+    <div class="empty"><%= q ? 'No rolls match your search.' : 'No active rolls yet.' %></div>
+  <% } else { %>
+  <div class="table-wrap"><table class="data">
+    <thead><tr>
+      <% if (can('export_csv')) { %><th class="check"><input type="checkbox" data-select-all="rolls" aria-label="Select all rolls"></th><% } %>
+      <th>Stock ID</th><th>Item code</th><th>Item name</th><th class="num">Length (m)</th><th></th><th class="right">Actions</th>
+    </tr></thead>
+    <tbody>
+    <% rolls.forEach(r => {
+         const pct = r.full_length_m > 0 ? Math.min(100, Math.round(r.length_m / r.full_length_m * 100)) : null; %>
+      <tr>
+        <% if (can('export_csv')) { %><td class="check"><input type="checkbox" data-group="rolls" value="<%= r.id %>" aria-label="Select <%= r.stock_id %>"></td><% } %>
+        <td class="mono"><a href="/rolls/<%= r.id %>"><%= r.stock_id %></a></td>
+        <td class="mono"><%= r.item_code %></td>
+        <td><%= r.item_name %></td>
+        <td class="num qty-strong"><%= fmt(r.length_m) %></td>
+        <td class="nowrap small muted">
+          <% if (pct !== null) { %><span class="bar <%= pct <= 10 ? 'crit' : pct <= 25 ? 'low' : '' %>" title="<%= pct %>% of <%= fmt(r.full_length_m) %> m"><span style="width:<%= pct %>%"></span></span> <%= pct %>%<% } %>
+        </td>
+        <td class="actions-cell">
+          <% if (can('manage_rolls')) { %><a class="icon-btn" href="/rolls/<%= r.id %>/edit">Edit</a><% } %>
+          <% if (can('delete_rolls')) { %>
+            <form class="inline" method="post" action="/rolls/<%= r.id %>/delete" data-confirm="Delete roll <%= r.stock_id %> (<%= r.item_name %>)? Its roll tag will stop working.">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="icon-btn danger" type="submit">Delete</button>
+            </form>
+          <% } %>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</section>
+
+<!-- ============ Stock materials ============ -->
+<section class="card" id="stock">
+  <div class="card-head">
+    <div>
+      <h2>Stock materials <span class="badge neutral"><%= materials.length %></span></h2>
+      <p>Boxes, sheets, panels and other counted stock. Shelf stickers update these quantities.</p>
+    </div>
+    <div class="actions">
+      <div class="seg" role="group" aria-label="Filter">
+        <a class="<%= !filter ? 'on' : '' %>" href="/materials<%= q ? '?q=' + encodeURIComponent(q) : '' %>#stock">All</a>
+        <a class="<%= filter === 'low' ? 'on' : '' %>" href="/materials?filter=low<%= q ? '&q=' + encodeURIComponent(q) : '' %>#stock">Low &amp; below</a>
+        <a class="<%= filter === 'below' ? 'on' : '' %>" href="/materials?filter=below<%= q ? '&q=' + encodeURIComponent(q) : '' %>#stock">Below min</a>
+      </div>
+      <% if (can('export_csv')) { %>
+        <a class="btn" data-export="stock" data-href="/export/shelf-stickers.csv" data-label="Export shelf stickers" href="/export/shelf-stickers.csv"><span class="lbl">Export shelf stickers</span></a>
+      <% } %>
+      <% if (can('manage_stock')) { %><a class="btn primary" href="/stock/new">Add stock material</a><% } %>
+    </div>
+  </div>
+  <% if (!materials.length) { %>
+    <div class="empty"><%= q || filter ? 'No stock materials match.' : 'No stock materials yet.' %></div>
+  <% } else { %>
+  <div class="table-wrap"><table class="data">
+    <thead><tr>
+      <% if (can('export_csv')) { %><th class="check"><input type="checkbox" data-select-all="stock" aria-label="Select all stock materials"></th><% } %>
+      <th>Item code</th><th>Item name</th><th class="num">Qty</th><th class="num">Min qty</th>
+      <th><a href="/materials?<%= new URLSearchParams(Object.assign({}, q ? { q } : {}, filter ? { filter } : {}, sort === 'status' ? {} : { sort: 'status' })).toString() %>#stock" title="Sort by status">Status <%= sort === 'status' ? '▾' : '' %></a></th>
+      <th>Location</th><th class="right">Actions</th>
+    </tr></thead>
+    <tbody>
+    <% materials.forEach(m => { %>
+      <tr class="row-<%= m.status %>">
+        <% if (can('export_csv')) { %><td class="check"><input type="checkbox" data-group="stock" value="<%= m.id %>" aria-label="Select <%= m.item_code %>"></td><% } %>
+        <td class="mono"><a href="/stock/<%= m.id %>"><%= m.item_code %></a></td>
+        <td><%= m.item_name %></td>
+        <td class="num qty-strong"><%= fmt(m.qty, 3) %> <span class="muted"><%= m.unit %></span></td>
+        <td class="num"><%= fmt(m.min_qty, 3) %> <span class="muted"><%= m.unit %></span></td>
+        <td><%- include('partials/status', { s: m.status }) %></td>
+        <td class="muted"><%= m.location %></td>
+        <td class="actions-cell">
+          <% if (can('manage_stock')) { %><a class="icon-btn" href="/stock/<%= m.id %>/edit">Edit</a><% } %>
+          <% if (can('delete_stock')) { %>
+            <form class="inline" method="post" action="/stock/<%= m.id %>/delete" data-confirm="Delete <%= m.item_name %> (<%= m.item_code %>)? Its shelf sticker will stop working.">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="icon-btn danger" type="submit">Delete</button>
+            </form>
+          <% } %>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</section>
+<%- include('partials/foot') %>

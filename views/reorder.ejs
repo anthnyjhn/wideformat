@@ -1,0 +1,48 @@
+<%- include('partials/head') %>
+<div class="page-head">
+  <div><h1>Reorder planning</h1>
+    <p>When and how much to order, worked out from what was actually taken off the shelf in the last <%= windowDays %> days.</p></div>
+  <a class="btn" href="/materials?filter=low&sort=status#stock">Low stock list</a>
+</div>
+<div class="alert info">
+  <strong>How this works:</strong> average use is everything scanned <em>out</em> of stock over the period.
+  <em>Days to min</em> is how long until stock falls to its minimum at that rate; <em>Reorder by</em> is that date.
+  <em>Suggested order</em> tops stock up to the minimum plus about 30 days of use. Forecasts get more accurate as more scans are recorded.
+</div>
+<div class="card">
+  <div class="card-head"><div><h2>Stock materials</h2></div></div>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Item code</th><th>Item name</th><th class="num">On hand</th><th class="num">Min qty</th><th class="num">Used (<%= windowDays %>d)</th><th class="num">Avg / week</th><th class="num">Days to min</th><th>Reorder by</th><th class="num">Suggested order</th></tr></thead>
+    <tbody>
+    <% const sorted = forecast.slice().sort((a, b) => (a.daysToMin ?? 1e9) - (b.daysToMin ?? 1e9)); %>
+    <% if (!sorted.length) { %><tr><td colspan="9" class="empty">No stock materials yet.</td></tr><% } %>
+    <% sorted.forEach(f => { %>
+      <tr>
+        <td class="mono"><a href="/stock/<%= f.id %>"><%= f.item_code %></a></td>
+        <td><%= f.item_name %></td>
+        <td class="num"><%= fmt(f.qty, 3) %> <span class="muted"><%= f.unit %></span></td>
+        <td class="num"><%= fmt(f.min_qty, 3) %></td>
+        <td class="num"><%= fmt(f.used, 3) %></td>
+        <td class="num"><%= f.perWeek ? fmt(f.perWeek) : '—' %></td>
+        <td class="num"><% if (f.daysToMin !== null) { %><span class="badge <%= f.daysToMin <= 7 ? 'below' : f.daysToMin <= 21 ? 'low' : 'ok' %>"><%= f.daysToMin %> days</span><% } else { %><span class="muted small">No usage yet</span><% } %></td>
+        <td class="nowrap"><%= f.reorderBy ? fmtDate(f.reorderBy + ' 00:00:00', false) : '—' %></td>
+        <td class="num"><%= f.suggestedOrder ? fmt(f.suggestedOrder) + ' ' + f.unit : '—' %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+</div>
+<div class="card">
+  <div class="card-head"><div><h2>Roll media usage</h2><p>Metres printed per material over the last <%= windowDays %> days, from roll tag scans.</p></div></div>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Item code</th><th>Item name</th><th class="num">Metres used</th><th class="num">Avg / week</th><th class="num">New rolls loaded</th></tr></thead>
+    <tbody>
+    <% if (!rollUsage.length) { %><tr><td colspan="5" class="empty">No active rolls yet.</td></tr><% } %>
+    <% rollUsage.forEach(r => { %>
+      <tr><td class="mono"><%= r.item_code %></td><td><%= r.item_name %></td><td class="num"><%= fmt(r.metres_used) %> m</td>
+        <td class="num"><%= fmt(r.metres_used / windowDays * 7) %> m</td><td class="num"><%= r.rolls_replaced %></td></tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+</div>
+<%- include('partials/foot') %>

@@ -1,0 +1,31 @@
+<%- include('partials/head') %>
+<div class="breadcrumb"><a href="/materials#stock">Materials</a> / Stock materials</div>
+<div class="page-head"><div><h1><%= title %></h1></div></div>
+<div class="card form">
+  <div class="card-body">
+    <% if (errors.length) { %><div class="alert error">Please fix the following:<ul><% errors.forEach(e => { %><li><%= e %></li><% }) %></ul></div><% } %>
+    <form method="post" action="<%= material.id ? '/stock/' + material.id : '/stock' %>">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="form-grid">
+        <div class="field"><label class="req" for="item_code">Item code</label><input id="item_code" name="item_code" type="text" value="<%= material.item_code %>" maxlength="60" required></div>
+        <div class="field"><label class="req" for="item_name">Item name</label><input id="item_name" name="item_name" type="text" value="<%= material.item_name %>" maxlength="120" required></div>
+        <div class="field"><label class="req" for="unit_id">Measurement unit</label>
+          <select id="unit_id" name="unit_id" required>
+            <option value="">Choose…</option>
+            <% units.forEach(u => { %><option value="<%= u.id %>" <%= String(u.id) === String(material.unit_id) ? 'selected' : '' %>><%= u.name %> (<%= u.abbreviation %>)</option><% }) %>
+          </select>
+          <div class="hint">Missing one? <% if (can('manage_units')) { %><a href="/settings/units">Create a unit in Settings</a>.<% } else { %>Ask someone who can manage units.<% } %></div></div>
+        <div class="field"><label for="location">Location</label><input id="location" name="location" type="text" value="<%= material.location %>" maxlength="80" placeholder="e.g. Shelf B3"></div>
+        <div class="field"><label class="req" for="qty">Quantity on hand</label><input id="qty" name="qty" type="number" step="any" min="0" value="<%= material.qty %>" required></div>
+        <div class="field"><label class="req" for="min_qty">Min quantity</label><input id="min_qty" name="min_qty" type="number" step="any" min="0" value="<%= material.min_qty %>" required>
+          <div class="hint">Flagged as "Below min" when stock drops under this.</div></div>
+        <div class="field full"><label for="notes">Notes</label><textarea id="notes" name="notes" maxlength="500"><%= material.notes %></textarea></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn primary" type="submit"><%= material.id ? 'Save changes' : 'Add stock material' %></button>
+        <a class="btn" href="/materials#stock">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+<%- include('partials/foot') %>

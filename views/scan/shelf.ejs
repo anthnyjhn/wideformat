@@ -1,0 +1,55 @@
+<%- include('../partials/scan-head') %>
+<% const doneLabels = { in: 'Stock added', out: 'Stock taken out', set: 'Count saved' }; %>
+<% if (done && doneLabels[done]) { %>
+  <div class="done-banner" role="status">✓ <%= doneLabels[done] %> — now <%= fmt(material.qty, 3) %> <%= material.unit %></div>
+<% } %>
+<div class="scan-item">
+  <div class="code"><%= material.item_code %><% if (material.location) { %> · <%= material.location %><% } %></div>
+  <h1><%= material.item_name %></h1>
+  <span class="tag">Shelf</span>
+  <% if (operator) { %>
+  <div class="big-number">
+    <span class="n"><%= fmt(material.qty, 3) %></span><span class="u"><%= material.unit %></span>
+    <div class="cap">On hand · Min <%= fmt(material.min_qty, 3) %> <%= material.unit %> &nbsp;<%- include('../partials/status', { s: status }) %></div>
+  </div>
+  <% } else { %>
+  <p class="muted small" style="margin:8px 0 0">Min qty: <%= fmt(material.min_qty, 3) %> <%= material.unit %></p>
+  <% } %>
+</div>
+
+<% if (!operator) { %>
+  <%- include('../partials/pin-form', { action: '/s/' + material.id + '/pin' }) %>
+<% } else { %>
+  <div class="scan-card">
+    <h2>Update stock</h2>
+    <form method="post" action="/s/<%= material.id %>">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="choice" role="radiogroup" aria-label="Action">
+        <label><input type="radio" name="action" value="out" checked><span>Take out</span></label>
+        <label><input type="radio" name="action" value="in"><span>Add stock</span></label>
+        <label><input type="radio" name="action" value="set"><span>Count</span></label>
+      </div>
+      <label class="label-text" for="qty">Quantity (<%= material.unit_name %>)</label>
+      <div class="stepper">
+        <button class="btn lg" type="button" data-step="-1" data-target="qty" aria-label="Decrease">−</button>
+        <input id="qty" name="qty" type="text" inputmode="decimal" value="1" required>
+        <button class="btn lg" type="button" data-step="1" data-target="qty" aria-label="Increase">+</button>
+      </div>
+      <p class="muted small">“Count” sets the quantity to exactly what is on the shelf.</p>
+      <label class="label-text" for="note">Job / note (optional)</label>
+      <input id="note" name="note" type="text" maxlength="300" placeholder="e.g. Job 1042, delivery PO 5531" style="height:42px;font-size:15px">
+      <button class="btn primary lg block" type="submit" style="margin-top:12px">Save</button>
+    </form>
+  </div>
+
+  <% if (recent.length) { %>
+  <div class="scan-card">
+    <h2>Recent</h2>
+    <ul class="recent">
+      <% recent.forEach(t => { %><li><span><%= fmtDate(t.created_at) %> · <%= t.user_name || '—' %></span>
+        <span><%= t.delta > 0 ? '+' : '' %><%= fmt(t.delta, 3) %> → <%= fmt(t.qty_after, 3) %></span></li><% }) %>
+    </ul>
+  </div>
+  <% } %>
+<% } %>
+<%- include('../partials/scan-foot') %>

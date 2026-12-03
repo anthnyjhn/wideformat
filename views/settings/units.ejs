@@ -1,0 +1,49 @@
+<%- include('../partials/head') %>
+<%- include('tabs') %>
+<div class="grid grid-3">
+  <div class="card">
+    <div class="card-head"><div><h2>Measurement units</h2><p>Units available when adding stock materials — boxes, sheets, panels and so on.</p></div></div>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>Name</th><th>Abbreviation</th><th class="num">Used by</th><th>Created by</th><th class="right">Actions</th></tr></thead>
+      <tbody>
+      <% units.forEach(u => { %>
+        <% if (edit === u.id) { %>
+        <tr><td colspan="5">
+          <form class="toolbar" method="post" action="/settings/units/<%= u.id %>">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <input type="text" name="name" value="<%= u.name %>" maxlength="40" required aria-label="Name" style="width:200px">
+            <input type="text" name="abbreviation" value="<%= u.abbreviation %>" maxlength="12" required aria-label="Abbreviation" style="width:110px">
+            <button class="btn primary sm" type="submit">Save</button><a class="btn sm" href="/settings/units">Cancel</a>
+          </form>
+        </td></tr>
+        <% } else { %>
+        <tr>
+          <td><%= u.name %></td><td class="mono"><%= u.abbreviation %></td>
+          <td class="num"><%= u.used %> item<%= u.used === 1 ? '' : 's' %></td>
+          <td class="muted"><%= u.created_by_name || 'System' %></td>
+          <td class="actions-cell">
+            <a class="icon-btn" href="/settings/units?edit=<%= u.id %>">Edit</a>
+            <form class="inline" method="post" action="/settings/units/<%= u.id %>/delete" data-confirm="Delete unit <%= u.name %>?">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="icon-btn danger" type="submit" <%= u.used ? 'disabled title="In use"' : '' %>>Delete</button>
+            </form>
+          </td>
+        </tr>
+        <% } %>
+      <% }) %>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>Create unit</h2></div></div>
+    <div class="card-body">
+      <form method="post" action="/settings/units">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="field"><label class="req" for="name">Unit name</label><input id="name" name="name" type="text" maxlength="40" placeholder="e.g. ACM panel" required></div>
+        <div class="field" style="margin-top:12px"><label class="req" for="abbreviation">Abbreviation</label><input id="abbreviation" name="abbreviation" type="text" maxlength="12" placeholder="e.g. panel" required>
+          <div class="hint">Shown next to quantities, e.g. “12 panel”.</div></div>
+        <div class="form-actions"><button class="btn primary" type="submit">Create unit</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+<%- include('../partials/foot') %>

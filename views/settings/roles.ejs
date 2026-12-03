@@ -1,0 +1,49 @@
+<%- include('../partials/head') %>
+<%- include('tabs') %>
+<form method="post" action="/settings/roles/permissions">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="card">
+    <div class="card-head"><div><h2>Permission matrix</h2><p>Tick what each role can do. The Administrator role always has every permission.</p></div>
+      <button class="btn primary" type="submit">Save permissions</button></div>
+    <div class="table-wrap"><table class="data">
+      <thead><tr><th>Permission</th>
+        <% roles.forEach(r => { %><th class="right" style="text-align:center"><%= r.name %><div class="muted small" style="text-transform:none;font-weight:400"><%= r.user_count %> user<%= r.user_count === 1 ? '' : 's' %></div></th><% }) %>
+      </tr></thead>
+      <tbody>
+      <% let lastGroup = null; Object.entries(PERMISSIONS).forEach(([key, p]) => { %>
+        <% if (p.group !== lastGroup) { lastGroup = p.group; %><tr><td colspan="<%= roles.length + 1 %>" class="small muted" style="background:var(--surface-2);font-weight:600;text-transform:uppercase;letter-spacing:.04em"><%= p.group %></td></tr><% } %>
+        <tr><td><%= p.label %></td>
+          <% roles.forEach(r => { const has = byRole[r.id] && byRole[r.id].has(key); %>
+            <td style="text-align:center"><input type="checkbox" name="perm_<%= r.id %>" value="<%= key %>" <%= has ? 'checked' : '' %> <%= r.is_system ? 'disabled' : '' %> aria-label="<%= r.name %>: <%= p.label %>"></td>
+          <% }) %></tr>
+      <% }) %>
+      </tbody>
+    </table></div>
+  </div>
+</form>
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-head"><div><h2>Roles</h2></div></div>
+    <table class="data"><tbody>
+      <% roles.forEach(r => { %>
+        <tr><td><strong><%= r.name %></strong><div class="muted small"><%= r.description %></div></td>
+          <td class="actions-cell"><% if (!r.is_system) { %>
+            <form class="inline" method="post" action="/settings/roles/<%= r.id %>/delete" data-confirm="Delete role <%= r.name %>?">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="icon-btn danger" type="submit">Delete</button></form>
+          <% } else { %><span class="badge neutral">System</span><% } %></td></tr>
+      <% }) %>
+    </tbody></table>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>Create role</h2></div></div>
+    <div class="card-body">
+      <form method="post" action="/settings/roles">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="field"><label class="req" for="rname">Role name</label><input id="rname" name="name" type="text" maxlength="40" required></div>
+        <div class="field" style="margin-top:12px"><label for="rdesc">Description</label><input id="rdesc" name="description" type="text" maxlength="200"></div>
+        <div class="form-actions"><button class="btn primary" type="submit">Create role</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+<%- include('../partials/foot') %>

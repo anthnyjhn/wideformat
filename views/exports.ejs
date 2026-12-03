@@ -1,0 +1,38 @@
+<%- include('partials/head') %>
+<div class="page-head">
+  <div><h1>Sticker exports</h1><p>CSV files for printing thermal stickers on the DYMO LabelWriter 550.</p></div>
+</div>
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-head"><div><h2>Shelf stickers</h2><p>One per stock material. Stuck on the shelf where the item is stored.</p></div>
+      <span class="badge neutral"><%= materials.length %> items</span></div>
+    <div class="card-body">
+      <p class="small muted" style="margin-top:0">Columns: <code>item code</code>, <code>item name</code>, <code>min qty</code>, <code>QR code</code></p>
+      <a class="btn primary" href="/export/shelf-stickers.csv">Download all shelf stickers (CSV)</a>
+      <p class="small muted">To export only some items, tick them on the <a href="/materials#stock">Materials</a> page, or use “Export shelf sticker” on an item.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>Roll tags</h2><p>One per active roll. Stuck on the tag attached to the roll.</p></div>
+      <span class="badge neutral"><%= rolls.length %> rolls</span></div>
+    <div class="card-body">
+      <p class="small muted" style="margin-top:0">Columns: <code>item code</code>, <code>item name</code>, <code>QR code</code></p>
+      <a class="btn primary" href="/export/roll-tags.csv">Download all roll tags (CSV)</a>
+      <p class="small muted">To export only some rolls, tick them on the <a href="/materials#rolls">Materials</a> page.</p>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-head"><div><h2>Printing with DYMO Connect</h2></div></div>
+  <div class="card-body">
+    <ol style="margin:0;padding-left:20px;line-height:1.9">
+      <li>Open <strong>DYMO Connect for Desktop</strong> and create a label for your sticker size (e.g. 54 × 25 mm or 89 × 36 mm).</li>
+      <li>Add <strong>Text</strong> objects for item code, item name<span class="muted"> (and min qty for shelf stickers)</span>, and a <strong>QR Code</strong> object.</li>
+      <li>Choose <strong>Import data</strong> (File → Import) and select the CSV you downloaded.</li>
+      <li>Link each text object to its column, and link the QR Code object to the <code>QR code</code> column.</li>
+      <li>Save the layout so you can reuse it, then print. One label prints per row.</li>
+    </ol>
+    <p class="small muted">QR codes point to <code><%= settings.base_url %></code>. Change this under Settings → System if the site address changes, then re-export.</p>
+  </div>
+</div>
+<%- include('partials/foot') %>

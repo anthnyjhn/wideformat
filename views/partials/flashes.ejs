@@ -1,0 +1,3 @@
+<% (flashes || []).forEach(f => { %>
+  <div class="alert <%= f.type %>" role="status"><%= f.msg %></div>
+<% }) %>

@@ -1,0 +1,57 @@
+<%- include('partials/head') %>
+<div class="page-head">
+  <div><h1>Activity log</h1><p>Every stock movement, roll update and edit — who, what and when.</p></div>
+  <a class="btn" href="/activity.csv<%= qs ? '?' + qs : '' %>">Export CSV</a>
+</div>
+<div class="card">
+  <div class="card-head">
+    <form class="toolbar" method="get" action="/activity">
+      <input type="search" name="q" value="<%= filters.q %>" placeholder="Item, person or note" aria-label="Search">
+      <select name="type" aria-label="Type">
+        <option value="">All types</option>
+        <option value="material" <%= filters.type === 'material' ? 'selected' : '' %>>Stock materials</option>
+        <option value="roll" <%= filters.type === 'roll' ? 'selected' : '' %>>Rolls</option>
+      </select>
+      <select name="source" aria-label="Source">
+        <option value="">Web &amp; scans</option>
+        <option value="scan" <%= filters.source === 'scan' ? 'selected' : '' %>>QR scans only</option>
+        <option value="web" <%= filters.source === 'web' ? 'selected' : '' %>>Web only</option>
+      </select>
+      <label class="small muted" for="from">From</label><input id="from" type="date" name="from" value="<%= filters.from %>">
+      <label class="small muted" for="to">To</label><input id="to" type="date" name="to" value="<%= filters.to %>">
+      <button class="btn" type="submit">Filter</button>
+      <% if (qs) { %><a class="btn ghost" href="/activity">Reset</a><% } %>
+    </form>
+    <span class="muted small"><%= total %> record(s)</span>
+  </div>
+  <% if (!rows.length) { %><div class="empty">No activity found.</div><% } else { %>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Date</th><th>Item</th><th>Action</th><th>By</th><th class="num">Before</th><th class="num">After</th><th class="num">Change</th><th>Note</th></tr></thead>
+    <tbody>
+    <% rows.forEach(t => { %>
+      <tr>
+        <td class="nowrap"><%= fmtDate(t.created_at) %></td>
+        <td>
+          <% if (t.entity_id && t.action !== 'delete') { %><a href="/<%= t.entity_type === 'roll' ? 'rolls' : 'stock' %>/<%= t.entity_id %>"><%= t.entity_label %></a><% } else { %><%= t.entity_label %><% } %>
+          <div class="muted small"><%= t.entity_type === 'roll' ? 'Roll (m)' : 'Stock material' %></div>
+        </td>
+        <td class="nowrap"><%- include('partials/action-label', { a: t.action }) %><% if (t.source === 'scan') { %> <span class="tag scan">scan</span><% } %></td>
+        <td><%= t.user_name || '—' %></td>
+        <td class="num"><%= fmt(t.qty_before, 3) %></td>
+        <td class="num"><%= fmt(t.qty_after, 3) %></td>
+        <td class="num"><% if (t.delta) { %><span style="color:<%= t.delta < 0 ? 'var(--danger)' : 'var(--ok)' %>"><%= t.delta > 0 ? '+' : '' %><%= fmt(t.delta, 3) %></span><% } %></td>
+        <td class="muted"><%= t.note %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% if (pages > 1) { %>
+  <div class="card-foot toolbar">
+    <% if (page > 1) { %><a class="btn sm" href="/activity?<%= qs ? qs + '&' : '' %>page=<%= page - 1 %>">‹ Newer</a><% } %>
+    <span class="small muted">Page <%= page %> of <%= pages %></span>
+    <% if (page < pages) { %><a class="btn sm" href="/activity?<%= qs ? qs + '&' : '' %>page=<%= page + 1 %>">Older ›</a><% } %>
+  </div>
+  <% } %>
+  <% } %>
+</div>
+<%- include('partials/foot') %>

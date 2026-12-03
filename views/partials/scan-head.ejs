@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title><%= title %> · <%= settings.company_name %> Inventory</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/js/app.js" defer></script>
+</head>
+<body class="scan">
+<div class="scan-top">
+  <span class="brand"><img src="/static/img/logo.svg" alt=""><span><%= settings.company_name %> <small>Inventory</small></span></span>
+  <% if (typeof operator !== 'undefined' && operator) { %>
+    <form method="post" action="/scan/end" class="inline">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="back" value="<%= path %>">
+      <button class="linkbtn" type="submit">Done · Lock</button>
+    </form>
+  <% } %>
+</div>
+<div class="scan-wrap">
+<%- include('flashes') %>
+<% if (typeof operator !== 'undefined' && operator) { %>
+  <div class="operator">
+    <span>Signed in as <strong><%= operator.full_name %></strong></span>
+    <span class="muted small">Locks in <span data-expires="<%= scanExpires %>"></span></span>
+  </div>
+<% } %>

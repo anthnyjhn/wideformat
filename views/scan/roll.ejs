@@ -1,0 +1,55 @@
+<%- include('../partials/scan-head') %>
+<% if (done) { %>
+  <div class="done-banner" role="status">✓ <%= done === 'new_roll' ? 'New roll loaded' : 'Length updated' %> — now <%= fmt(roll.length_m) %> m</div>
+<% } %>
+<div class="scan-item">
+  <div class="code"><%= roll.stock_id %> · <%= roll.item_code %></div>
+  <h1><%= roll.item_name %></h1>
+  <span class="tag">Roll tag</span>
+  <% if (operator) { %>
+  <div class="big-number">
+    <span class="n"><%= fmt(roll.length_m) %></span><span class="u">m</span>
+    <div class="cap">Length remaining<% if (roll.full_length_m > 0) { %> · <%= Math.round(roll.length_m / roll.full_length_m * 100) %>% of <%= fmt(roll.full_length_m) %> m<% } %></div>
+  </div>
+  <% } %>
+</div>
+
+<% if (!operator) { %>
+  <%- include('../partials/pin-form', { action: '/r/' + encodeURIComponent(roll.stock_id) + '/pin' }) %>
+<% } else { %>
+  <div class="scan-card">
+    <h2>After printing</h2>
+    <p class="muted small" style="margin-top:-6px">Enter the length left on the roll, as shown by the printer.</p>
+    <form method="post" action="/r/<%= encodeURIComponent(roll.stock_id) %>">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="action" value="print">
+      <label class="label-text" for="length">Remaining length (m)</label>
+      <input id="length" name="length" type="text" inputmode="decimal" value="<%= roll.length_m %>" required>
+      <label class="label-text" for="note" style="margin-top:10px">Job / note (optional)</label>
+      <input id="note" name="note" type="text" maxlength="300" placeholder="e.g. Job 1042 banners" style="height:42px;font-size:15px">
+      <button class="btn primary lg block" type="submit" style="margin-top:12px">Save length</button>
+    </form>
+  </div>
+
+  <div class="scan-card">
+    <h2>Roll ran out?</h2>
+    <p class="muted small" style="margin-top:-6px">Moved this tag to a fresh roll? Set the length back to a full roll.</p>
+    <form method="post" action="/r/<%= encodeURIComponent(roll.stock_id) %>" data-confirm="Load a new roll and reset the length?">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="action" value="new_roll">
+      <label class="label-text" for="new_length">New roll length (m)</label>
+      <input id="new_length" name="new_length" type="text" inputmode="decimal" value="<%= roll.full_length_m || '' %>" required>
+      <button class="btn lg block" type="submit" style="margin-top:12px">Load new roll</button>
+    </form>
+  </div>
+
+  <% if (recent.length) { %>
+  <div class="scan-card">
+    <h2>Recent</h2>
+    <ul class="recent">
+      <% recent.forEach(t => { %><li><span><%= fmtDate(t.created_at) %> · <%= t.user_name || '—' %></span><span><%= fmt(t.qty_after) %> m</span></li><% }) %>
+    </ul>
+  </div>
+  <% } %>
+<% } %>
+<%- include('../partials/scan-foot') %>

@@ -1,0 +1,10 @@
+<div class="scan-card">
+  <h2>Enter your PIN</h2>
+  <p class="muted small" style="margin-top:-6px">Your PIN records who made the change. Ask your administrator if you don't have one.</p>
+  <form method="post" action="<%= action %>" autocomplete="off">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label class="sr-only" for="pin">PIN</label>
+    <input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" class="pin-input" autofocus required>
+    <button class="btn primary lg block" type="submit" style="margin-top:12px">Unlock</button>
+  </form>
+</div>

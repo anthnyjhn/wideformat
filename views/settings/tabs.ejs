@@ -1,0 +1,7 @@
+<div class="page-head"><div><h1>Settings</h1><p>Units, users, roles and system configuration.</p></div></div>
+<nav class="tabs" aria-label="Settings">
+  <% if (can('manage_units')) { %><a href="/settings/units" class="<%= tab === 'units' ? 'active' : '' %>">Measurement units</a><% } %>
+  <% if (can('manage_users')) { %><a href="/settings/users" class="<%= tab === 'users' ? 'active' : '' %>">Users</a><% } %>
+  <% if (can('manage_roles')) { %><a href="/settings/roles" class="<%= tab === 'roles' ? 'active' : '' %>">Roles &amp; permissions</a><% } %>
+  <% if (can('manage_settings')) { %><a href="/settings/general" class="<%= tab === 'general' ? 'active' : '' %>">System</a><% } %>
+</nav>

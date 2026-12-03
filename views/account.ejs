@@ -1,0 +1,37 @@
+<%- include('partials/head') %>
+<div class="page-head">
+  <div>
+    <h1>My account</h1>
+    <p><%= user.full_name %> · <%= user.username %> · <%= user.role_name %></p>
+  </div>
+</div>
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-head"><div><h2>Change password</h2><p>At least 8 characters.</p></div></div>
+    <div class="card-body">
+      <% if (user.must_change_password) { %><div class="alert warn">You are using a temporary password. Set your own to continue.</div><% } %>
+      <form method="post" action="/account/password">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="field"><label for="cp">Current password</label><input id="cp" type="password" name="current_password" autocomplete="current-password" required></div>
+        <div class="field" style="margin-top:12px"><label for="np">New password</label><input id="np" type="password" name="new_password" minlength="8" autocomplete="new-password" required></div>
+        <div class="field" style="margin-top:12px"><label for="cf">Confirm new password</label><input id="cf" type="password" name="confirm_password" minlength="8" autocomplete="new-password" required></div>
+        <div class="form-actions"><button class="btn primary" type="submit">Update password</button></div>
+      </form>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>Scan PIN</h2><p>Used when you scan a shelf sticker or roll tag on the shop floor.</p></div>
+      <span class="badge <%= user.pin_hash ? 'ok' : 'low' %>"><%= user.pin_hash ? 'PIN set' : 'No PIN' %></span></div>
+    <div class="card-body">
+      <% if (!can('scan_update')) { %><div class="alert info">Your role cannot update stock by scanning, so a PIN is optional.</div><% } %>
+      <form method="post" action="/account/pin" autocomplete="off">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="field"><label for="pin">New PIN</label><input id="pin" type="password" name="pin" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" required>
+          <div class="hint">4–8 digits. Keep it private — changes made with your PIN are recorded under your name.</div></div>
+        <div class="field" style="margin-top:12px"><label for="pin2">Confirm PIN</label><input id="pin2" type="password" name="confirm_pin" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" required></div>
+        <div class="form-actions"><button class="btn primary" type="submit"><%= user.pin_hash ? 'Change PIN' : 'Set PIN' %></button></div>
+      </form>
+    </div>
+  </div>
+</div>
+<%- include('partials/foot') %>

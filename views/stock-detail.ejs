@@ -1,0 +1,29 @@
+<%- include('partials/head') %>
+<div class="breadcrumb"><a href="/materials#stock">Materials</a> / Stock materials</div>
+<div class="page-head">
+  <div><h1><%= material.item_name %> <%- include('partials/status', { s: status }) %></h1><p class="mono"><%= material.item_code %></p></div>
+  <div class="actions">
+    <% if (can('export_csv')) { %><a class="btn" href="/export/shelf-stickers.csv?ids=<%= material.id %>">Export shelf sticker</a><% } %>
+    <% if (can('manage_stock')) { %><a class="btn primary" href="/stock/<%= material.id %>/edit">Edit</a><% } %>
+  </div>
+</div>
+<div class="grid grid-3">
+  <div class="card"><div class="card-body">
+    <dl class="props">
+      <dt>Item code</dt><dd class="mono"><%= material.item_code %></dd>
+      <dt>Item name</dt><dd><%= material.item_name %></dd>
+      <dt>Quantity on hand</dt><dd><strong style="font-size:18px"><%= fmt(material.qty, 3) %></strong> <%= material.unit_name %></dd>
+      <dt>Min quantity</dt><dd><%= fmt(material.min_qty, 3) %> <%= material.unit %></dd>
+      <dt>Location</dt><dd><%= material.location || '—' %></dd>
+      <dt>Last updated</dt><dd><%= fmtDate(material.updated_at) %></dd>
+      <% if (material.notes) { %><dt>Notes</dt><dd><%= material.notes %></dd><% } %>
+    </dl>
+  </div></div>
+  <div class="card"><div class="card-body qr-box">
+    <img src="<%= qr %>" alt="QR code for shelf sticker <%= material.item_code %>">
+    <div class="url mono"><a href="<%= url %>"><%= url %></a></div>
+    <p class="muted small">Shelf sticker QR code. Scan to add, take out or count stock.</p>
+  </div></div>
+</div>
+<%- include('partials/history') %>
+<%- include('partials/foot') %>

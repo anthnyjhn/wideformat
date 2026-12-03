@@ -1,0 +1,8 @@
+</div>
+<div class="scan-foot">
+  <img src="/static/img/cits.svg" alt="">Supported by <strong><%= settings.support_company %></strong>
+  <% if (settings.support_phone) { %> · <a href="tel:<%= settings.support_phone.replace(/\s+/g, '') %>"><%= settings.support_phone %></a><% } %>
+  <% if (settings.support_email) { %> · <a href="mailto:<%= settings.support_email %>"><%= settings.support_email %></a><% } %>
+</div>
+</body>
+</html>

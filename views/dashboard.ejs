@@ -1,0 +1,108 @@
+<%- include('partials/head') %>
+<div class="page-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p>Stock position as of <%= fmtDate(new Date().toISOString().slice(0, 19).replace('T', ' ')) %></p>
+  </div>
+  <div class="actions">
+    <a class="btn" href="/materials">View all materials</a>
+    <% if (can('manage_stock')) { %><a class="btn primary" href="/stock/new">Add stock material</a><% } %>
+  </div>
+</div>
+
+<div class="kpis">
+  <a class="kpi danger" href="/materials?filter=below#stock"><div class="label">Below minimum</div><div class="value"><%= kpi.below %></div><div class="sub">Order now</div></a>
+  <a class="kpi warn" href="/materials?filter=low#stock"><div class="label">Running low</div><div class="value"><%= kpi.low %></div><div class="sub">Within <%= margin %>% of minimum</div></a>
+  <a class="kpi accent" href="/materials#stock"><div class="label">Stock materials</div><div class="value"><%= kpi.materials %></div><div class="sub">Items tracked</div></a>
+  <a class="kpi accent" href="/materials#rolls"><div class="label">Active rolls</div><div class="value"><%= kpi.rolls %></div><div class="sub">In use / out of box</div></a>
+  <a class="kpi" href="/materials#rolls"><div class="label">Metres on rolls</div><div class="value"><%= fmt(kpi.metres, 0) %></div><div class="sub">Across active rolls</div></a>
+</div>
+
+<div class="grid grid-3">
+  <div>
+    <div class="card">
+      <div class="card-head">
+        <div><h2>Needs attention</h2><p>Stock materials out, below minimum, or close to it.</p></div>
+        <a class="btn sm" href="/materials?filter=low&sort=status#stock">Open in Materials</a>
+      </div>
+      <% if (!attention.length) { %>
+        <div class="empty">Everything is above its minimum quantity.</div>
+      <% } else { %>
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Item code</th><th>Item name</th><th class="num">Qty</th><th class="num">Min qty</th><th>Status</th></tr></thead>
+        <tbody>
+        <% attention.forEach(m => { %>
+          <tr class="row-<%= m.status %>">
+            <td class="mono"><a href="/stock/<%= m.id %>"><%= m.item_code %></a></td>
+            <td><%= m.item_name %></td>
+            <td class="num qty-strong"><%= fmt(m.qty) %> <span class="muted"><%= m.unit %></span></td>
+            <td class="num"><%= fmt(m.min_qty) %> <span class="muted"><%= m.unit %></span></td>
+            <td><%- include('partials/status', { s: m.status }) %></td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table></div>
+      <% } %>
+    </div>
+
+    <% if (can('view_activity')) { %>
+    <div class="card">
+      <div class="card-head">
+        <div><h2>Reorder outlook</h2><p>Based on usage over the last <%= windowDays %> days.</p></div>
+        <a class="btn sm" href="/reorder">Reorder planning</a>
+      </div>
+      <% if (!forecast.length) { %>
+        <div class="empty">Not enough usage history yet. Forecasts appear once stock is taken out by scanning.</div>
+      <% } else { %>
+      <div class="table-wrap"><table class="data">
+        <thead><tr><th>Item</th><th class="num">Use / week</th><th class="num">Days to min</th><th>Reorder by</th></tr></thead>
+        <tbody>
+        <% forecast.forEach(f => { %>
+          <tr>
+            <td><a href="/stock/<%= f.id %>"><%= f.item_name %></a> <span class="muted mono"><%= f.item_code %></span></td>
+            <td class="num"><%= fmt(f.perWeek) %> <span class="muted"><%= f.unit %></span></td>
+            <td class="num"><span class="badge <%= f.daysToMin <= 7 ? 'below' : f.daysToMin <= 21 ? 'low' : 'ok' %>"><%= f.daysToMin %> days</span></td>
+            <td class="nowrap"><%= fmtDate(f.reorderBy + ' 00:00:00', false) %></td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table></div>
+      <% } %>
+    </div>
+    <% } %>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-head"><div><h2>Rolls nearly finished</h2><p>10% or less of a full roll left.</p></div></div>
+      <% if (!lowRolls.length) { %>
+        <div class="empty">No rolls are nearly finished.</div>
+      <% } else { %>
+      <table class="data"><tbody>
+        <% lowRolls.forEach(r => { %>
+          <tr><td><a href="/rolls/<%= r.id %>"><%= r.item_name %></a><div class="muted small mono"><%= r.stock_id %> · <%= r.item_code %></div></td>
+              <td class="num qty-strong"><%= fmt(r.length_m) %> m</td></tr>
+        <% }) %>
+      </tbody></table>
+      <% } %>
+    </div>
+
+    <% if (can('view_activity')) { %>
+    <div class="card">
+      <div class="card-head"><div><h2>Recent activity</h2></div><a class="btn sm" href="/activity">View all</a></div>
+      <% if (!recent.length) { %><div class="empty">No activity yet.</div><% } else { %>
+      <table class="data"><tbody>
+        <% recent.forEach(t => { %>
+          <tr><td>
+            <div><%- include('partials/action-label', { a: t.action }) %> <%= t.entity_label %></div>
+            <div class="muted small"><%= t.user_name || 'System' %> · <%= fmtDate(t.created_at) %><% if (t.source === 'scan') { %> · <span class="tag scan">scan</span><% } %></div>
+          </td>
+          <td class="num small"><% if (t.delta !== null && t.delta !== 0) { %><span style="color:<%= t.delta < 0 ? 'var(--danger)' : 'var(--ok)' %>"><%= t.delta > 0 ? '+' : '' %><%= fmt(t.delta) %></span><% } %></td></tr>
+        <% }) %>
+      </tbody></table>
+      <% } %>
+    </div>
+    <% } %>
+  </div>
+</div>
+<%- include('partials/foot') %>

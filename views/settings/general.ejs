@@ -1,0 +1,32 @@
+<%- include('../partials/head') %>
+<%- include('tabs') %>
+<form method="post" action="/settings/general" class="form" style="max-width:900px">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="card">
+    <div class="card-head"><div><h2>General</h2></div></div>
+    <div class="card-body form-grid">
+      <div class="field"><label class="req" for="company_name">Company / site name</label><input id="company_name" name="company_name" type="text" value="<%= settings.company_name %>" required></div>
+      <div class="field"><label class="req" for="base_url">Site address (used in QR codes)</label><input id="base_url" name="base_url" type="url" value="<%= settings.base_url %>" required>
+        <div class="hint">Changing this means stickers must be re-exported and re-printed.</div></div>
+      <div class="field"><label class="req" for="low_stock_margin_pct">“Running low” warning margin</label>
+        <div class="input-suffix"><input id="low_stock_margin_pct" name="low_stock_margin_pct" type="number" min="0" max="500" step="1" value="<%= settings.low_stock_margin_pct %>" required><span>% above min</span></div>
+        <div class="hint">Items at their minimum or within this margin above it show as “Low”. Below the minimum shows “Below min”.</div></div>
+      <div class="field"><label class="req" for="scan_session_minutes">Scan PIN stays unlocked for</label>
+        <div class="input-suffix"><input id="scan_session_minutes" name="scan_session_minutes" type="number" min="1" max="720" step="1" value="<%= settings.scan_session_minutes %>" required><span>minutes</span></div>
+        <div class="hint">After entering a PIN on a phone, further scans don't ask again until this runs out.</div></div>
+      <div class="field"><label for="roll_stock_id_prefix">Roll stock ID prefix</label><input id="roll_stock_id_prefix" name="roll_stock_id_prefix" type="text" maxlength="8" value="<%= settings.roll_stock_id_prefix %>">
+        <div class="hint">Used for new rolls, e.g. RL-00012.</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>Support contact</h2><p>Shown in the footer, on the sign-in page and on scan pages.</p></div></div>
+    <div class="card-body form-grid">
+      <div class="field"><label class="req" for="support_company">Support company</label><input id="support_company" name="support_company" type="text" value="<%= settings.support_company %>" required></div>
+      <div class="field"><label for="support_phone">Phone</label><input id="support_phone" name="support_phone" type="text" value="<%= settings.support_phone %>"></div>
+      <div class="field"><label for="support_email">Email</label><input id="support_email" name="support_email" type="email" value="<%= settings.support_email %>"></div>
+      <div class="field"><label for="support_website">Website</label><input id="support_website" name="support_website" type="text" value="<%= settings.support_website %>"></div>
+    </div>
+    <div class="card-foot"><button class="btn primary" type="submit">Save settings</button></div>
+  </div>
+</form>
+<%- include('../partials/foot') %>

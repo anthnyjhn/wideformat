@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · <%= settings.company_name %> Inventory</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+<div class="auth-page">
+  <section class="auth-side">
+    <div class="brand"><img src="/static/img/logo.svg" alt=""><span><%= settings.company_name %> <small>Inventory</small></span></div>
+    <div>
+      <h1>One live view of every roll, sheet and box on the shelf.</h1>
+      <p>Sales, production and the wideformat floor working from the same numbers.</p>
+      <ul>
+        <li>Scan shelf stickers and roll tags to update stock</li>
+        <li>See what is low or below minimum at a glance</li>
+        <li>Plan reorders from real usage</li>
+      </ul>
+    </div>
+    <div class="cits-badge"><img src="/static/img/cits.svg" alt=""><span>Built &amp; supported by <strong><%= settings.support_company %></strong></span></div>
+  </section>
+  <section class="auth-main">
+    <div class="auth-box">
+      <h2>Sign in</h2>
+      <p class="muted" style="margin-top:0">Use your <%= settings.company_name %> account.</p>
+      <%- include('partials/flashes') %>
+      <% if (typeof error !== 'undefined' && error) { %><div class="alert error" role="alert"><%= error %></div><% } %>
+      <form method="post" action="/login">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" value="<%= username %>" autocomplete="username" autocapitalize="none" required autofocus>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn primary block lg" type="submit">Sign in</button>
+      </form>
+      <p class="muted small" style="margin-top:28px">Forgot your password? Ask your administrator to reset it.</p>
+      <p class="muted small">
+        Support: <%= settings.support_company %>
+        <% if (settings.support_phone) { %> · <%= settings.support_phone %><% } %>
+        <% if (settings.support_email) { %> · <a href="mailto:<%= settings.support_email %>"><%= settings.support_email %></a><% } %>
+      </p>
+    </div>
+  </section>
+</div>
+</body>
+</html>

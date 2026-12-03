@@ -1,0 +1,22 @@
+<%- include('../partials/head') %>
+<%- include('tabs') %>
+<div class="card">
+  <div class="card-head"><div><h2>Users</h2><p>Sign-in accounts and shop-floor scan PINs.</p></div><a class="btn primary" href="/settings/users/new">Add user</a></div>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Scan PIN</th><th>Status</th><th>Last sign-in</th><th class="right">Actions</th></tr></thead>
+    <tbody>
+    <% users.forEach(u => { %>
+      <tr>
+        <td><%= u.full_name %><% if (u.email) { %><div class="muted small"><%= u.email %></div><% } %></td>
+        <td class="mono"><%= u.username %></td>
+        <td><%= u.role_name %></td>
+        <td><span class="badge <%= u.has_pin ? 'ok' : 'neutral' %>"><%= u.has_pin ? 'Set' : 'Not set' %></span></td>
+        <td><span class="badge <%= u.active ? 'ok' : 'below' %>"><%= u.active ? 'Active' : 'Inactive' %></span></td>
+        <td class="muted nowrap"><%= u.last_login_at ? fmtDate(u.last_login_at) : 'Never' %></td>
+        <td class="actions-cell"><a class="icon-btn" href="/settings/users/<%= u.id %>">Edit</a></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+</div>
+<%- include('../partials/foot') %>

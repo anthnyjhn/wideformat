@@ -1,0 +1,9 @@
+<%- include('partials/head') %>
+<div class="card" style="max-width:640px;margin:40px auto">
+  <div class="card-body">
+    <h1><%= title %></h1>
+    <p class="muted"><%= message %></p>
+    <a class="btn" href="<%= user ? '/' : '/login' %>">Go to <%= user ? 'dashboard' : 'sign in' %></a>
+  </div>
+</div>
+<%- include('partials/foot') %>

@@ -1,0 +1,21 @@
+<div class="card">
+  <div class="card-head"><div><h2>History</h2><p>Last 100 changes.</p></div></div>
+  <% if (!history.length) { %><div class="empty">No history yet.</div><% } else { %>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Date</th><th>Action</th><th>By</th><th class="num">Before</th><th class="num">After</th><th class="num">Change</th><th>Note</th></tr></thead>
+    <tbody>
+    <% history.forEach(t => { %>
+      <tr>
+        <td class="nowrap"><%= fmtDate(t.created_at) %></td>
+        <td class="nowrap"><%- include('action-label', { a: t.action }) %><% if (t.source === 'scan') { %> <span class="tag scan">scan</span><% } %></td>
+        <td><%= t.user_name || '—' %></td>
+        <td class="num"><%= fmt(t.qty_before, 3) %></td>
+        <td class="num"><%= fmt(t.qty_after, 3) %></td>
+        <td class="num"><% if (t.delta) { %><span style="color:<%= t.delta < 0 ? 'var(--danger)' : 'var(--ok)' %>"><%= t.delta > 0 ? '+' : '' %><%= fmt(t.delta, 3) %></span><% } %></td>
+        <td class="muted"><%= t.note %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</div>

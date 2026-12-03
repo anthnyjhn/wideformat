@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title ? title + ' · ' : '' %><%= settings.company_name %> Inventory</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/js/app.js" defer></script>
+</head>
+<body>
+<% if (user) {
+  const nav = [
+    ['/', 'Dashboard', 'view_materials'],
+    ['/materials', 'Materials', 'view_materials'],
+    ['/reorder', 'Reorder planning', 'view_activity'],
+    ['/activity', 'Activity', 'view_activity'],
+    ['/export', 'Sticker exports', 'export_csv'],
+    ['/settings', 'Settings', null],
+  ];
+  const isActive = (href) => href === '/' ? path === '/' : path.startsWith(href) || (href === '/materials' && (path.startsWith('/rolls') || path.startsWith('/stock')));
+%>
+<header class="topbar">
+  <a class="brand" href="/"><img src="/static/img/logo.svg" alt=""><span><%= settings.company_name %> <small>Inventory</small></span></a>
+  <button class="menu-toggle" type="button" aria-label="Menu" aria-expanded="false">&#9776;</button>
+  <nav class="nav" aria-label="Main">
+    <% nav.forEach(([href, label, perm]) => { if (!perm || can(perm)) { %>
+      <a href="<%= href %>" class="<%= isActive(href) ? 'active' : '' %>"><%= label %></a>
+    <% } }) %>
+  </nav>
+  <div class="usermenu">
+    <span class="avatar" aria-hidden="true"><%= user.full_name.split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase() %></span>
+    <a href="/account" title="My account"><%= user.full_name %> · <span class="muted"><%= user.role_name %></span></a>
+    <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button class="linkbtn" type="submit">Sign out</button></form>
+  </div>
+</header>
+<% } %>
+<main>
+<%- include('flashes') %>

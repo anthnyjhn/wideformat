@@ -8,8 +8,9 @@
   <span class="tag">Roll tag</span>
   <% if (operator) { %>
   <div class="big-number">
-    <span class="n"><%= fmt(roll.length_m) %></span><span class="u">m</span>
-    <div class="cap">Length remaining<% if (roll.full_length_m > 0) { %> · <%= Math.round(roll.length_m / roll.full_length_m * 100) %>% of <%= fmt(roll.full_length_m) %> m<% } %></div>
+    <span class="n <%= rollState !== 'ok' ? 'len-low' : '' %>"><%= fmt(roll.length_m) %></span><span class="u">m</span>
+    <div class="cap">Length remaining<% if (roll.full_length_m > 0) { %> · <%= Math.round(roll.length_m / roll.full_length_m * 100) %>% of <%= fmt(roll.full_length_m) %> m<% } %>
+      <% if (rollState !== 'ok') { %><div style="margin-top:8px"><%- include('../partials/roll-status', { s: rollState }) %></div><% } %></div>
   </div>
   <% } %>
 </div>

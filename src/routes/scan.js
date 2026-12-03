@@ -8,7 +8,7 @@
  */
 
 const express = require('express');
-const { db, tx, hashPin, logTransaction, stockStatus, round } = require('../db');
+const { db, tx, hashPin, logTransaction, stockStatus, rollStatus, round } = require('../db');
 const { rateLimit, clearRateLimit, scanUser, startScanSession, loadUser } = require('../auth');
 const { num, str } = require('../util');
 
@@ -73,6 +73,7 @@ router.get('/r/:stockId', (req, res) => {
   res.render('scan/roll', {
     title: roll.item_name,
     roll,
+    rollState: rollStatus(roll.length_m),
     operator,
     recent,
     done: req.query.done,

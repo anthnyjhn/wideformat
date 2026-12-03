@@ -18,7 +18,7 @@
   <div class="card-head">
     <div>
       <h2>Active rolls <span class="badge neutral"><%= rolls.length %></span></h2>
-      <p>Rolls in use or out of the box. Each has one roll tag; when it runs out, scan the tag and load a new roll.</p>
+      <p>Rolls in use or out of the box. Each has one roll tag; when it runs out, scan the tag and load a new roll.<% if (rollLimit > 0) { %> Rolls under <%= fmt(rollLimit) %> m are shown in red.<% } %></p>
     </div>
     <div class="actions">
       <% if (can('export_csv')) { %>
@@ -38,14 +38,14 @@
     <tbody>
     <% rolls.forEach(r => {
          const pct = r.full_length_m > 0 ? Math.min(100, Math.round(r.length_m / r.full_length_m * 100)) : null; %>
-      <tr>
+      <tr class="<%= r.status !== 'ok' ? 'row-roll-low' : '' %>">
         <% if (can('export_csv')) { %><td class="check"><input type="checkbox" data-group="rolls" value="<%= r.id %>" aria-label="Select <%= r.stock_id %>"></td><% } %>
         <td class="mono"><a href="/rolls/<%= r.id %>"><%= r.stock_id %></a></td>
         <td class="mono"><%= r.item_code %></td>
         <td><%= r.item_name %></td>
-        <td class="num qty-strong"><%= fmt(r.length_m) %></td>
+        <td class="num qty-strong <%= r.status !== 'ok' ? 'len-low' : '' %>"><%= fmt(r.length_m) %></td>
         <td class="nowrap small muted">
-          <% if (pct !== null) { %><span class="bar <%= pct <= 10 ? 'crit' : pct <= 25 ? 'low' : '' %>" title="<%= pct %>% of <%= fmt(r.full_length_m) %> m"><span style="width:<%= pct %>%"></span></span> <%= pct %>%<% } %>
+          <% if (pct !== null) { %><%- include('partials/roll-status', { s: r.status }) %> <span class="bar <%= r.status !== 'ok' ? 'crit' : pct <= 25 ? 'low' : '' %>" title="<%= pct %>% of <%= fmt(r.full_length_m) %> m"><span style="width:<%= pct %>%"></span></span> <%= pct %>%<% } %>
         </td>
         <td class="actions-cell">
           <% if (can('manage_rolls')) { %><a class="icon-btn" href="/rolls/<%= r.id %>/edit">Edit</a><% } %>

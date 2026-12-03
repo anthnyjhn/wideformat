@@ -2,7 +2,7 @@
 
 const express = require('express');
 const QRCode = require('qrcode');
-const { db, tx, logTransaction, stockStatus, formatStockId, getSetting, getSettings, round } = require('../db');
+const { db, tx, logTransaction, stockStatus, rollStatus, formatStockId, getSetting, getSettings, round } = require('../db');
 const { requireLogin, requirePerm } = require('../auth');
 const { num, str, baseUrl } = require('../util');
 
@@ -19,13 +19,15 @@ router.get('/materials', requirePerm('view_materials'), (req, res) => {
   const filter = ['low', 'below'].includes(req.query.filter) ? req.query.filter : '';
   const like = `%${q}%`;
   const margin = getSetting('low_stock_margin_pct');
+  const rollLimit = Number(getSetting('roll_low_length_m'));
 
   const rolls = db
     .prepare(
       `SELECT * FROM rolls WHERE (? = '' OR stock_id LIKE ? OR item_code LIKE ? OR item_name LIKE ?)
        ORDER BY item_name COLLATE NOCASE, stock_id`
     )
-    .all(q, like, like, like);
+    .all(q, like, like, like)
+    .map((r) => ({ ...r, status: rollStatus(r.length_m, rollLimit) }));
 
   let materials = db
     .prepare(
@@ -42,7 +44,7 @@ router.get('/materials', requirePerm('view_materials'), (req, res) => {
     materials.sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status));
   }
 
-  res.render('materials', { title: 'Materials', rolls, materials, q, filter, sort: req.query.sort || '' });
+  res.render('materials', { title: 'Materials', rollLimit, rolls, materials, q, filter, sort: req.query.sort || '' });
 });
 
 /* ======================= Active rolls ======================= */
@@ -92,7 +94,7 @@ router.get('/rolls/:id', requirePerm('view_materials'), async (req, res) => {
     .all(roll.id);
   const url = `${baseUrl(getSettings())}/r/${encodeURIComponent(roll.stock_id)}`;
   const qr = await QRCode.toDataURL(url, { margin: 1, width: 240 });
-  res.render('roll-detail', { title: `${roll.stock_id} · ${roll.item_name}`, roll, history, url, qr });
+  res.render('roll-detail', { title: `${roll.stock_id} · ${roll.item_name}`, roll, status: rollStatus(roll.length_m), history, url, qr });
 });
 
 router.get('/rolls/:id/edit', requirePerm('manage_rolls'), (req, res) => {

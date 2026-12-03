@@ -11,6 +11,9 @@
       <div class="field"><label class="req" for="low_stock_margin_pct">“Running low” warning margin</label>
         <div class="input-suffix"><input id="low_stock_margin_pct" name="low_stock_margin_pct" type="number" min="0" max="500" step="1" value="<%= settings.low_stock_margin_pct %>" required><span>% above min</span></div>
         <div class="hint">Items at their minimum or within this margin above it show as “Low”. Below the minimum shows “Below min”.</div></div>
+      <div class="field"><label class="req" for="roll_low_length_m">Roll warning length</label>
+        <div class="input-suffix"><input id="roll_low_length_m" name="roll_low_length_m" type="number" min="0" max="1000" step="0.1" value="<%= settings.roll_low_length_m %>" required><span>m</span></div>
+        <div class="hint">Rolls with less than this left are highlighted red. Set to 0 to only flag empty rolls.</div></div>
       <div class="field"><label class="req" for="scan_session_minutes">Scan PIN stays unlocked for</label>
         <div class="input-suffix"><input id="scan_session_minutes" name="scan_session_minutes" type="number" min="1" max="720" step="1" value="<%= settings.scan_session_minutes %>" required><span>minutes</span></div>
         <div class="hint">After entering a PIN on a phone, further scans don't ask again until this runs out.</div></div>

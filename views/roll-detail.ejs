@@ -1,7 +1,7 @@
 <%- include('partials/head') %>
 <div class="breadcrumb"><a href="/materials#rolls">Materials</a> / Active rolls</div>
 <div class="page-head">
-  <div><h1><%= roll.item_name %></h1><p class="mono"><%= roll.stock_id %> · <%= roll.item_code %></p></div>
+  <div><h1><%= roll.item_name %> <%- include('partials/roll-status', { s: status }) %></h1><p class="mono"><%= roll.stock_id %> · <%= roll.item_code %></p></div>
   <div class="actions">
     <% if (can('export_csv')) { %><a class="btn" href="/export/roll-tags.csv?ids=<%= roll.id %>">Export roll tag</a><% } %>
     <% if (can('manage_rolls')) { %><a class="btn primary" href="/rolls/<%= roll.id %>/edit">Edit</a><% } %>
@@ -13,7 +13,7 @@
       <dt>Stock ID</dt><dd class="mono"><%= roll.stock_id %></dd>
       <dt>Item code</dt><dd class="mono"><%= roll.item_code %></dd>
       <dt>Item name</dt><dd><%= roll.item_name %></dd>
-      <dt>Length remaining</dt><dd><strong style="font-size:18px"><%= fmt(roll.length_m) %> m</strong>
+      <dt>Length remaining</dt><dd><strong class="<%= status !== 'ok' ? 'len-low' : '' %>" style="font-size:18px"><%= fmt(roll.length_m) %> m</strong>
         <% if (roll.full_length_m > 0) { %><span class="muted"> of <%= fmt(roll.full_length_m) %> m (<%= Math.round(roll.length_m / roll.full_length_m * 100) %>%)</span><% } %></dd>
       <dt>New roll length</dt><dd><%= fmt(roll.full_length_m) %> m</dd>
       <dt>Last updated</dt><dd><%= fmtDate(roll.updated_at) %></dd>

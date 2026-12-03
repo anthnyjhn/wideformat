@@ -150,6 +150,10 @@ table.data td.num, table.data th.num { text-align: right; font-variant-numeric: 
 table.data td.actions-cell { text-align: right; white-space: nowrap; width: 1%; }
 table.data tr.row-out td:first-child, table.data tr.row-below td:first-child { box-shadow: inset 3px 0 0 var(--danger); }
 table.data tr.row-low td:first-child { box-shadow: inset 3px 0 0 #e08a00; }
+table.data tr.row-roll-low { background: #fdf5f4; }
+table.data tr.row-roll-low:hover { background: #fbeceb; }
+table.data tr.row-roll-low td:first-child { box-shadow: inset 3px 0 0 var(--danger); }
+.len-low { color: var(--danger) !important; }
 table.data .check { width: 1%; }
 .empty { padding: 36px 18px; text-align: center; color: var(--text-3); }
 .qty-strong { font-weight: 600; }

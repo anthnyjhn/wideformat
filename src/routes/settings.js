@@ -74,7 +74,7 @@ router.post('/settings/units/:id/delete', requirePerm('manage_units'), (req, res
 /* ======================= General ======================= */
 
 const GENERAL_KEYS = [
-  'company_name', 'base_url', 'low_stock_margin_pct', 'scan_session_minutes', 'roll_stock_id_prefix',
+  'company_name', 'base_url', 'low_stock_margin_pct', 'roll_low_length_m', 'scan_session_minutes', 'roll_stock_id_prefix',
   'support_company', 'support_phone', 'support_email', 'support_website',
 ];
 
@@ -88,6 +88,8 @@ router.post('/settings/general', requirePerm('manage_settings'), (req, res) => {
   if (!/^https?:\/\/[^\s/]+/i.test(v.base_url)) errors.push('Site address must start with http:// or https://');
   const margin = num(v.low_stock_margin_pct);
   if (!Number.isFinite(margin) || margin < 0 || margin > 500) errors.push('Low stock margin must be between 0 and 500%.');
+  const rollLow = num(v.roll_low_length_m);
+  if (!Number.isFinite(rollLow) || rollLow < 0 || rollLow > 1000) errors.push('Roll warning length must be between 0 and 1000 m.');
   const mins = num(v.scan_session_minutes);
   if (!Number.isInteger(mins) || mins < 1 || mins > 720) errors.push('Scan session must be between 1 and 720 minutes.');
   if (!/^[A-Za-z0-9-]{0,8}$/.test(v.roll_stock_id_prefix)) errors.push('Stock ID prefix: up to 8 letters, numbers or dashes.');

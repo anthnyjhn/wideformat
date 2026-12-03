@@ -131,6 +131,7 @@ const SETTING_DEFAULTS = {
   base_url: process.env.BASE_URL || 'https://wideformat.anthnyjhn.com',
   low_stock_margin_pct: '25',
   scan_session_minutes: '15',
+  roll_low_length_m: '5',
   roll_stock_id_prefix: 'RL-',
   support_company: 'Condobolin IT Solutions',
   support_phone: '',
@@ -273,7 +274,17 @@ function stockStatus(qty, minQty, marginPct) {
   return 'ok';
 }
 
+/** Roll warning level: "out" when empty, "low" when under the warning length set in Settings. */
+function rollStatus(lengthM, lowLengthM) {
+  const length = Number(lengthM);
+  const limit = Number(lowLengthM ?? getSetting('roll_low_length_m'));
+  if (length <= 0) return 'out';
+  if (limit > 0 && length < limit) return 'low';
+  return 'ok';
+}
+
 module.exports = {
+  rollStatus,
   db,
   tx,
   getSetting,

@@ -1,7 +1,7 @@
 'use strict';
 
 const express = require('express');
-const { db, stockStatus, getSetting } = require('../db');
+const { db, stockStatus, rollStatus, getSetting } = require('../db');
 const { requireLogin, requirePerm } = require('../auth');
 const { materialForecast, WINDOW_DAYS } = require('../forecast');
 
@@ -18,7 +18,11 @@ router.get('/', requireLogin, requirePerm('view_materials'), (req, res) => {
     .map((m) => ({ ...m, status: stockStatus(m.qty, m.min_qty, margin) }));
 
   const rolls = db.prepare('SELECT * FROM rolls ORDER BY item_name COLLATE NOCASE').all();
-  const lowRolls = rolls.filter((r) => r.full_length_m > 0 && r.length_m <= r.full_length_m * 0.1);
+  const rollLimit = Number(getSetting('roll_low_length_m'));
+  const lowRolls = rolls
+    .map((r) => ({ ...r, status: rollStatus(r.length_m, rollLimit) }))
+    .filter((r) => r.status !== 'ok')
+    .sort((a, b) => a.length_m - b.length_m);
 
   const attention = materials
     .filter((m) => m.status !== 'ok')
@@ -44,6 +48,7 @@ router.get('/', requireLogin, requirePerm('view_materials'), (req, res) => {
     },
     attention,
     lowRolls,
+    rollLimit,
     forecast,
     recent,
     windowDays: WINDOW_DAYS,

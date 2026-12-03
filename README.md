@@ -9,14 +9,14 @@ Built and supported by **Condobolin IT Solutions**.
 
 | Area | What's there |
 |---|---|
-| **Dashboard** | Counts of items below minimum and running low, items that need attention, rolls nearly finished, reorder outlook, recent activity. |
+| **Dashboard** | Counts of items below minimum and running low, items that need attention, rolls running out (under the roll warning length, 5 m by default), reorder outlook, recent activity. |
 | **Materials** | **Active rolls**: stock ID (generated, e.g. `RL-00001`), item code, item name, length (m), edit, delete. **Stock materials**: item code, item name, qty, min qty, unit, status, location, edit, delete. Search, *Low & below* / *Below min* filters, tick items to export just those stickers. |
 | **Shelf sticker scan** `/s/<id>` | Mobile page opened from the shelf sticker QR. Asks for a PIN, then **Take out**, **Add stock** or **Count**. |
 | **Roll tag scan** `/r/<stock id>` | Mobile page opened from the roll tag QR. Asks for a PIN, then shows the length for the printer's length tracking. **After printing** saves the new remaining length; **Load new roll** resets it to a full roll. |
 | **Reorder planning** | Average use per week, days until the minimum is reached, a reorder-by date and a suggested order quantity, all from the last 90 days of scans. Also shows metres printed per roll material. |
 | **Activity** | Every change: who, when, before → after, web or scan, with an optional job note. Filters and CSV export. |
 | **Sticker exports** | CSV files for the DYMO LabelWriter 550 (see below). |
-| **Settings** | Measurement units (anyone can create them), users and PINs, roles and permissions, system settings (site address, low-stock margin, how long a PIN stays unlocked, Condobolin IT Solutions contact details). |
+| **Settings** | Measurement units (anyone can create them), users and PINs, roles and permissions, system settings (site address, low-stock margin, roll warning length, how long a PIN stays unlocked, Condobolin IT Solutions contact details). |
 
 ### Stock status
 

@@ -74,14 +74,14 @@
 
   <div>
     <div class="card">
-      <div class="card-head"><div><h2>Rolls nearly finished</h2><p>10% or less of a full roll left.</p></div></div>
+      <div class="card-head"><div><h2>Rolls running out</h2><p><%= rollLimit > 0 ? 'Under ' + fmt(rollLimit) + ' m left, or empty.' : 'Empty rolls.' %></p></div></div>
       <% if (!lowRolls.length) { %>
-        <div class="empty">No rolls are nearly finished.</div>
+        <div class="empty">No rolls are running out.</div>
       <% } else { %>
       <table class="data"><tbody>
         <% lowRolls.forEach(r => { %>
-          <tr><td><a href="/rolls/<%= r.id %>"><%= r.item_name %></a><div class="muted small mono"><%= r.stock_id %> · <%= r.item_code %></div></td>
-              <td class="num qty-strong"><%= fmt(r.length_m) %> m</td></tr>
+          <tr class="row-roll-low"><td><a href="/rolls/<%= r.id %>"><%= r.item_name %></a><div class="muted small mono"><%= r.stock_id %> · <%= r.item_code %></div></td>
+              <td class="num qty-strong len-low"><%= fmt(r.length_m) %> m</td></tr>
         <% }) %>
       </tbody></table>
       <% } %>

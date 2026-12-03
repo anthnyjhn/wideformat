@@ -173,7 +173,14 @@ test('roll tag scan updates length and loads a new roll', async () => {
   await op.post('/r/RL-00001', { action: 'print', length: '42.5' });
   assert.match((await op.get('/r/RL-00001?done=print')).text, /now 42.5 m/);
 
+  await op.post('/r/RL-00001', { action: 'print', length: '3.2' });
+  assert.match((await op.get('/r/RL-00001')).text, /Under 5 m/);
+  const mats = await admin.get('/materials');
+  assert.match(mats.text, /class="row-roll-low"/);
+  assert.match((await admin.get('/')).text, /Rolls running out[\s\S]*Gloss cast vinyl 1370/);
+
   await op.post('/r/RL-00001', { action: 'new_roll', new_length: '45.7' });
+  assert.doesNotMatch((await admin.get('/materials')).text, /class="row-roll-low"/);
   assert.match((await op.get('/r/RL-00001?done=new_roll')).text, /New roll loaded — now 45.7 m/);
 
   const missing = await op.get('/r/RL-99999');
